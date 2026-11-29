@@ -41,7 +41,8 @@ class BoxTracker:
         return np.array([self.place_tool[0], self.place_tool[1], CUBE / 2])
 
     def attachment(self, tool):
-        """Return marker frame and xyz. Carried box is fixed to gripper TF with zero delay."""
+        """(frame_id, xyz) for the marker. While carried the box is fixed in the gripper's own TF
+        frame, so RViz moves it together with the robot model with zero delay."""
         if self.state == CARRIED:
             return "gripper_base", np.array([0.0, 0.0, Z_GRASP - CUBE / 2])
         return "base_link", self.center(tool)
