@@ -17,9 +17,9 @@ DH = [
 JOINT_NAMES = [f"joint{i + 1}" for i in range(len(DH))]
 LIMITS = np.deg2rad([[-170, 170], [-120, 120], [-150, 150],
                      [-180, 180], [-120, 120], [-360, 360]])
-VEL_LIMIT = 2.0
+VEL_LIMIT = 2.0  # rad/s (also written into the URDF)
 
-# Two-finger parallel gripper mounted on tool0
+# ---- two-finger parallel gripper (mounted on tool0, fingers point along tool +z = down) -------
 FINGER_NAMES = ["finger_left_joint", "finger_right_joint"]
 ALL_JOINT_NAMES = JOINT_NAMES + FINGER_NAMES
 PALM_T, PALM_X, PALM_W = 0.03, 0.05, 0.13
@@ -33,11 +33,12 @@ HOME = np.deg2rad([0, 35, -15, 0, -20, 0])
 
 
 def dh_matrix(a, alpha, d, theta):
-    """Standard transformation matrix i-1_T_i."""
+    """Standard transformation matrix  i-1_T_i  (the matrix on the project slide)."""
     ct, st, ca, sa = np.cos(theta), np.sin(theta), np.cos(alpha), np.sin(alpha)
-    return np.array([[ct, -st * ca, st * sa, a * ct],
-                     [st, ct * ca, -ct * sa, a * st],
-                     [0.0, sa, ca, d], [0.0, 0.0, 0.0, 1.0]])
+    return np.array([[ct, -st * ca,  st * sa, a * ct],
+                     [st,  ct * ca, -ct * sa, a * st],
+                     [0.0, sa,       ca,      d],
+                     [0.0, 0.0,      0.0,     1.0]])
 
 
 def fk(q):
@@ -56,7 +57,8 @@ def jacobian(q, eps=1e-6):
     T0 = fk(q)
     J = np.zeros((6, len(q)))
     for i in range(len(q)):
-        dq = np.array(q, float); dq[i] += eps
+        dq = np.array(q, float)
+        dq[i] += eps
         T1 = fk(dq)
         J[:3, i] = (T1[:3, 3] - T0[:3, 3]) / eps
         J[3:, i] = rot_error(T1[:3, :3], T0[:3, :3]) / eps
