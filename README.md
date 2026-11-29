@@ -2,24 +2,21 @@
 
 ROS 2 simulation of a six-degree-of-freedom robotic manipulator with forward and inverse kinematics, trajectory planning, and pick-and-place object handling.
 
-> Simulation project. The Gazebo world and RViz visualization are provided; the supplied screenshots document the RViz pick-and-place sequence and Gazebo startup view.
-
-## Package
-
-The ROS 2 package is `arm_sim`.
+> Simulation project. Gazebo and RViz launch configurations are included. The supplied screenshots document the RViz pick-and-place sequence and a Gazebo startup view.
 
 ## Requirements
 
 - Ubuntu 24.04
 - ROS 2 Jazzy
-- Python 3
+- Python 3 and NumPy
 - Gazebo Harmonic (for Gazebo simulation)
 
-## Build
+## Get the project
+
+Clone this repository as your ROS 2 workspace:
 
 ```bash
-mkdir -p ~/arm_ws/src
-# Place this repository's arm_sim package in ~/arm_ws/src/arm_sim
+git clone https://github.com/Sahasra-rgb/6-dof-pick-and-place-robotic-arm.git ~/arm_ws
 cd ~/arm_ws
 source /opt/ros/jazzy/setup.bash
 rosdep install --from-paths src --ignore-src -r -y
@@ -30,13 +27,13 @@ source install/setup.bash
 ## Run
 
 ```bash
-# Display the robot model in RViz
+# Robot model with joint sliders in RViz
 ros2 launch arm_sim display.launch.py
 
 # RViz pick-and-place simulation
 ros2 launch arm_sim rviz_sim.launch.py
 
-# Gazebo world
+# Gazebo world (optionally start RViz too)
 ros2 launch arm_sim gazebo.launch.py rviz:=true
 ```
 
@@ -46,11 +43,11 @@ ros2 launch arm_sim gazebo.launch.py rviz:=true
 ros2 run arm_sim self_test
 ```
 
-## Project structure
+## Package layout
 
 ```text
-arm_sim/
-├── arm_sim/       # Kinematics, planner, pick-place node, box state, tests
+src/arm_sim/
+├── arm_sim/       # Kinematics, planner, pick-place node, box tracker, tests
 ├── config/        # Controller configuration
 ├── launch/        # RViz and Gazebo launch files
 ├── resource/      # ament resource marker
@@ -59,10 +56,6 @@ arm_sim/
 └── worlds/        # Gazebo world
 ```
 
-## Documentation
-
-See [`docs/REPORT_TEMPLATE.md`](docs/REPORT_TEMPLATE.md) and [`docs/VIDEO_SCRIPT.md`](docs/VIDEO_SCRIPT.md).
-
 ## Notes
 
-This repository contains simulation code and assets. It does not include a physical robot or claim hardware validation. Verify ROS 2 and Gazebo versions and installed dependencies on your system before running.
+This is a simulation project, not a physical hardware build. The screenshots and report should be added under `docs/` when included in the repository. Verify ROS 2 and Gazebo dependencies on your system before running.
