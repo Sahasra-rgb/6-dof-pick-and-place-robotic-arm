@@ -1,0 +1,13 @@
+# ROS 2 / colcon
+build/
+install/
+log/
+.colcon/
+__pycache__/
+*.py[cod]
+*.egg-info/
+# Generated results
+arm_results/
+*.csv
+*.pdf
+.DS_Store
