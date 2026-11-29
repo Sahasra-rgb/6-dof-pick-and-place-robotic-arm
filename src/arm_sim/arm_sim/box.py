@@ -1,4 +1,9 @@
-"""Box state machine driven by measured tool pose and gripper opening."""
+"""Box state machine driven by the MEASURED tool pose and gripper opening (no timetable).
+
+WAITING --(tool at pick pose AND fingers closed)--> CARRIED
+CARRIED --(tool at place pose AND fingers opening)---> PLACED
+PLACED  --(tool back at home)----------------------> WAITING   (cycle finished)
+"""
 import numpy as np
 from .kinematics import fk, HOME, GRIP_CLOSED
 from .planner import PICK_XY, PLACE_XY, Z_GRASP, CUBE
@@ -16,6 +21,7 @@ class BoxTracker:
         self.state = WAITING
 
     def update(self, tool, g):
+        """tool = measured tool0 position, g = measured finger travel. True when a cycle finished."""
         d = np.linalg.norm
         if self.state == WAITING and d(tool - self.pick_tool) < self.tol and g > CLOSED_ENOUGH:
             self.state = CARRIED
@@ -27,6 +33,7 @@ class BoxTracker:
         return False
 
     def center(self, tool):
+        """Cube centre in the base frame. Tool z points down; the box hangs between the fingers."""
         if self.state == WAITING:
             return np.array([self.pick_tool[0], self.pick_tool[1], CUBE / 2])
         if self.state == CARRIED:
@@ -34,6 +41,7 @@ class BoxTracker:
         return np.array([self.place_tool[0], self.place_tool[1], CUBE / 2])
 
     def attachment(self, tool):
+        """Return marker frame and xyz. Carried box is fixed to gripper TF with zero delay."""
         if self.state == CARRIED:
             return "gripper_base", np.array([0.0, 0.0, Z_GRASP - CUBE / 2])
         return "base_link", self.center(tool)
